@@ -1,0 +1,201 @@
+(() => {
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const loaderLabel = document.querySelector('.loader-label');
+  const loaderMessage = document.querySelector('.loader-message');
+  const sectionMessages = {
+    'index.html':['Welcome','A personal collection of projects, learning and ambitions.'],
+    'home.html':['Portfolio','Explore the work, learning and ideas behind the portfolio.'],
+    'about.html':['About','The story, interests and ambitions behind the work.'],
+    'projects.html':['Projects','A selection of web applications and hackathon projects.'],
+    'credentials.html':['Credentials','Courses and programs completed in AI and prompting.'],
+    'contact.html':['Contact','Ways to connect for projects and collaborations.'],
+    'credits.html':['Photo credits','Sources for the portfolio’s destination photography.']
+  };
+  function describeDestination(url) {
+    const name = url.pathname.split('/').pop() || 'index.html';
+    const entry = sectionMessages[name] || ['Section','Explore this section of the portfolio.'];
+    if (loaderLabel) loaderLabel.textContent = 'Opening ' + entry[0];
+    if (loaderMessage) loaderMessage.textContent = entry[1];
+  }
+  let navigating = false;
+  let arrivedFromLink = false;
+  try {
+    const stamp = Number(sessionStorage.getItem('uday-page-transition') || 0);
+    arrivedFromLink = stamp > 0 && Date.now() - stamp < 10000;
+    sessionStorage.removeItem('uday-page-transition');
+  } catch {}
+  const started = performance.now();
+  const minimum = reduced.matches ? 400 : arrivedFromLink ? 900 : 2500;
+  root.style.setProperty('--loader-duration', minimum + 'ms');
+  if (arrivedFromLink) describeDestination(new URL(location.href));
+  clearTimeout(window.loaderFallback);
+  let initialFinished = false;
+  function finishInitial() {
+    if (initialFinished) return;
+    initialFinished = true;
+    setTimeout(() => root.classList.add('loader-done'),
+      Math.max(0, minimum - (performance.now() - started)));
+  }
+  if (document.readyState === 'complete') finishInitial();
+  else {
+    window.addEventListener('load', finishInitial, {once:true});
+    setTimeout(finishInitial, 1600);
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      navigating = false;
+      if (loaderLabel) loaderLabel.textContent = 'Opening portfolio';
+      root.classList.add('loader-done');
+    }
+  });
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') ||
+        (link.target && link.target !== '_self') || link.classList.contains('skip')) return;
+    const destination = new URL(link.href, location.href);
+    if (destination.origin !== location.origin || !['http:','https:','file:'].includes(destination.protocol)) return;
+    const samePage = destination.pathname === location.pathname && destination.search === location.search;
+    if (samePage && !destination.hash) return;
+    if (navigating) { event.preventDefault(); return; }
+    event.preventDefault();
+    navigating = true;
+    if (samePage) {
+      if (loaderLabel) loaderLabel.textContent = 'Opening section';
+      if (loaderMessage) loaderMessage.textContent = 'Explore this section of the portfolio.';
+    } else describeDestination(destination);
+    const transitionTime = reduced.matches ? 200 : 1400;
+    root.style.setProperty('--loader-duration', transitionTime + 'ms');
+    root.classList.remove('loader-done');
+    setTimeout(() => {
+      if (samePage) {
+        let target;
+        try { target = document.getElementById(decodeURIComponent(destination.hash.slice(1))); } catch {}
+        history.pushState(null, '', destination.hash);
+        root.classList.add('loader-done');
+        if (target) {
+          target.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex','-1');
+          target.focus({preventScroll:true});
+        }
+        navigating = false;
+      } else {
+        try { sessionStorage.setItem('uday-page-transition', String(Date.now())); } catch {}
+        location.assign(destination.href);
+      }
+    }, transitionTime);
+  });
+  let paused = reduced.matches;
+  try { paused = paused || localStorage.getItem('uday-classic-motion') === 'off'; } catch {}
+  const menu = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('#navigation');
+  function closeMenu() {
+    menu.setAttribute('aria-expanded','false');
+    nav.classList.remove('open');
+  }
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+  });
+  nav.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', event => { if (!event.target.closest('.header')) closeMenu(); });
+
+  const slides = [...document.querySelectorAll('.slide')];
+  const buttons = [...document.querySelectorAll('.slide-button')];
+  const galleryPause = document.querySelector('.gallery-pause');
+  const landing = document.querySelector('.landing-stage');
+  const motionButtons = [...document.querySelectorAll('.motion-toggle')];
+  const places = [
+    ['Monaco','Mediterranean coast'],
+    ['Dubai','Burj Khalifa · Infinity pool'],
+    ['Saint Moritz','Swiss Alps']
+  ];
+  let index = 0, timer;
+  function select(next) {
+    index = next;
+    if (landing) landing.dataset.place = String(index);
+    slides.forEach((slide,i) => slide.classList.toggle('active', i === index));
+    buttons.forEach((button,i) => {
+      button.classList.toggle('active', i === index);
+      button.setAttribute('aria-pressed', String(i === index));
+    });
+    if (slides.length) {
+      document.querySelector('#place-name').textContent = places[index][0];
+      document.querySelector('#place-detail').textContent = places[index][1];
+    }
+  }
+  function schedule() {
+    clearInterval(timer);
+    if (slides.length && !paused && !document.hidden) timer = setInterval(() => select((index+1)%slides.length), 9000);
+  }
+  function applyMotion() {
+    root.classList.toggle('motion-off', paused);
+    if (paused && landing) {
+      landing.style.setProperty('--drift-x','0px');
+      landing.style.setProperty('--drift-y','0px');
+    }
+    motionButtons.forEach(button => {
+      button.textContent = paused ? 'Resume motion' : 'Pause motion';
+      button.setAttribute('aria-pressed', String(paused));
+    });
+    if (galleryPause) {
+      galleryPause.textContent = paused ? '▶' : 'Ⅱ';
+      galleryPause.setAttribute('aria-label', paused ? 'Resume visual journal' : 'Pause visual journal');
+    }
+    schedule();
+  }
+  function toggleMotion() {
+    paused = !paused;
+    try { localStorage.setItem('uday-classic-motion', paused ? 'off' : 'on'); } catch {}
+    applyMotion();
+  }
+  buttons.forEach((button,i) => button.addEventListener('click', () => { select(i); schedule(); }));
+  if (galleryPause) galleryPause.addEventListener('click', toggleMotion);
+  if (landing && matchMedia('(pointer: fine)').matches) {
+    landing.addEventListener('pointermove', event => {
+      if (paused || event.pointerType === 'touch') return;
+      const rect = landing.getBoundingClientRect();
+      landing.style.setProperty('--drift-x', ((event.clientX - rect.left) / rect.width - .5) * 16 + 'px');
+      landing.style.setProperty('--drift-y', ((event.clientY - rect.top) / rect.height - .5) * 12 + 'px');
+    }, {passive:true});
+    landing.addEventListener('pointerleave', () => {
+      landing.style.setProperty('--drift-x','0px');
+      landing.style.setProperty('--drift-y','0px');
+    });
+  }
+  motionButtons.forEach(button => button.addEventListener('click', toggleMotion));
+  reduced.addEventListener('change', () => { paused = reduced.matches; applyMotion(); });
+  document.addEventListener('visibilitychange', schedule);
+  applyMotion();
+
+  if ('IntersectionObserver' in window && !paused) {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); }
+    }), {threshold:.08});
+    document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+    root.classList.add('reveal-ready');
+  }
+
+  const dialog = document.querySelector('#viewer');
+  let opener;
+  document.querySelectorAll('.cert-card').forEach(button => button.addEventListener('click', () => {
+    opener = button;
+    document.querySelector('#viewer-title').textContent = button.dataset.title;
+    const image = document.querySelector('#viewer-image');
+    image.src = button.dataset.image; image.alt = button.dataset.title + ' certificate';
+    const link = document.querySelector('#viewer-link');
+    link.replaceChildren();
+    if (button.dataset.verify) {
+      const anchor = document.createElement('a');
+      anchor.href = button.dataset.verify; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
+      anchor.textContent = 'Verify certificate ↗'; link.append(anchor);
+    }
+    dialog.showModal();
+  }));
+  document.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { if (opener) opener.focus(); });
+})();
