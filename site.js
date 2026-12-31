@@ -65,7 +65,7 @@
       if (loaderLabel) loaderLabel.textContent = 'Opening section';
       if (loaderMessage) loaderMessage.textContent = 'Explore this section of the portfolio.';
     } else describeDestination(destination);
-    const transitionTime = reduced.matches ? 200 : 1400;
+    const transitionTime = reduced.matches ? 200 : samePage ? 800 : 1400;
     root.style.setProperty('--loader-duration', transitionTime + 'ms');
     root.classList.remove('loader-done');
     setTimeout(() => {
@@ -191,9 +191,13 @@
     }
     function scheduleDestinations() {
       clearInterval(interval);
+      const timing = document.querySelector('.estate-timing');
+      timing.classList.remove('running');
       pause.textContent = stopped ? '▶' : 'Ⅱ';
       pause.setAttribute('aria-label', stopped ? 'Play photo slideshow' : 'Pause photo slideshow');
       if (!stopped && !paused && !document.hidden) {
+        void timing.offsetWidth;
+        timing.classList.add('running');
         interval = setInterval(() => showDestination((current + 1) % estateSlides.length), 10000);
       }
     }
@@ -215,6 +219,76 @@
     document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
     root.classList.add('reveal-ready');
   }
+
+  const hero = document.querySelector('.estate-hero');
+  let scrollFrame = 0;
+  function updateScrollMotion() {
+    scrollFrame = 0;
+    if (paused || reduced.matches) return;
+    const total = document.documentElement.scrollHeight - innerHeight;
+    root.style.setProperty('--reading-progress', total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0);
+    document.querySelector('.header')?.classList.toggle('is-scrolled', scrollY > 12);
+    if (hero) {
+      const distance = Math.max(0, Math.min(hero.offsetHeight, -hero.getBoundingClientRect().top));
+      hero.style.setProperty('--hero-scroll', Math.min(30, distance * .12) + 'px');
+      hero.style.setProperty('--copy-scroll', Math.min(36, distance * .09) + 'px');
+    }
+  }
+  function queueScrollMotion() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollMotion);
+  }
+  if (!reduced.matches) {
+    root.classList.add('motion-ready');
+    addEventListener('scroll', queueScrollMotion, {passive:true});
+    addEventListener('resize', queueScrollMotion);
+    updateScrollMotion();
+    const entrances = [...document.querySelectorAll('.section-heading, .journey-list article, .focus-list article, .journal-grid figure, .detail-art, .contact-strip')];
+    if ('IntersectionObserver' in window) {
+      const entrancesObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('entered');
+          entrancesObserver.unobserve(entry.target);
+        }
+      }), {threshold:.08});
+      entrances.filter(element => !element.closest('.reveal')).forEach(element => {
+        element.dataset.entrance = '';
+        const siblings = [...element.parentElement.children];
+        element.style.setProperty('--enter-delay', Math.min(siblings.indexOf(element) * .055, .22) + 's');
+        entrancesObserver.observe(element);
+      });
+    }
+  }
+  if (matchMedia('(pointer:fine)').matches) {
+    if (hero) {
+      hero.addEventListener('pointermove', event => {
+        if (paused || reduced.matches) return;
+        const rect = hero.getBoundingClientRect();
+        hero.style.setProperty('--hero-x', ((event.clientX - rect.left) / rect.width - .5) * -12 + 'px');
+        hero.style.setProperty('--hero-y', ((event.clientY - rect.top) / rect.height - .5) * -8 + 'px');
+      }, {passive:true});
+      hero.addEventListener('pointerleave', () => {
+        hero.style.setProperty('--hero-x', '0px');
+        hero.style.setProperty('--hero-y', '0px');
+      });
+    }
+    document.querySelectorAll('.work-image').forEach(card => {
+      card.addEventListener('pointermove', event => {
+        if (paused || reduced.matches) return;
+        const rect = card.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        card.style.setProperty('--shine-x', x * 100 + '%');
+        card.style.setProperty('--shine-y', y * 100 + '%');
+        card.style.setProperty('--tilt-x', (0.5 - y) * 4 + 'deg');
+        card.style.setProperty('--tilt-y', (x - 0.5) * 4 + 'deg');
+      }, {passive:true});
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      });
+    });
+  }
+  motionButtons.forEach(button => button.addEventListener('click', queueScrollMotion));
 
   const dialog = document.querySelector('#viewer');
   let opener;
