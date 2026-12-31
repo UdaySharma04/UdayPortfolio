@@ -171,6 +171,24 @@
   document.addEventListener('visibilitychange', schedule);
   applyMotion();
 
+  const showcaseTiles = [...document.querySelectorAll('.showcase-tile')];
+  if (showcaseTiles.length) {
+    let featured = 0;
+    const count = document.querySelector('.showcase-count');
+    function featureProject(index) {
+      featured = (index + showcaseTiles.length) % showcaseTiles.length;
+      showcaseTiles.forEach((tile, i) => {
+        const offset = (i - featured + showcaseTiles.length) % showcaseTiles.length;
+        tile.dataset.slot = String(offset === 3 ? -1 : offset === 2 ? -2 : offset);
+      });
+      count.textContent = String(featured + 1).padStart(2, '0') + ' / ' + String(showcaseTiles.length).padStart(2, '0');
+    }
+    document.querySelectorAll('.showcase-controls button').forEach(button => {
+      button.addEventListener('click', () => featureProject(featured + Number(button.dataset.step)));
+    });
+    featureProject(0);
+  }
+
   if ('IntersectionObserver' in window && !paused) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); }

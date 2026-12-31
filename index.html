@@ -5,7 +5,7 @@
 <script>document.documentElement.classList.add('has-js');window.loaderFallback=setTimeout(function(){document.documentElement.classList.add('loader-done')},6000);</script>
 <style>.page-loader{display:none}.has-js .page-loader{display:flex;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;flex-direction:column;background:#10271f;color:#f5f1e7}.has-js.loader-done .page-loader{visibility:hidden;opacity:0;pointer-events:none}</style>
 <link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head>
-<body>
+<body class="showcase-home">
 <div class="page-loader" role="status" aria-live="polite" aria-atomic="true">
 <div class="loader-emblem" aria-hidden="true"><img src="assets/crest.svg" alt=""></div>
 <strong>Uday Sharma</strong><p class="loader-message">A personal collection of projects, learning and ambitions.</p>
@@ -15,22 +15,29 @@
 <header class="header"><div class="nav-wrap wrap">
 <a class="brand" href="index.html"><img src="assets/crest.svg" alt=""><span>Uday Sharma<small>Personal portfolio</small></span></a>
 <button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu <span>☰</span></button>
-<nav id="navigation" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="credentials.html">Credentials</a><a href="contact.html">Contact</a></nav></div></header><main id="main"><section class="editorial-hero" aria-label="Introduction">
-<div class="wrap editorial-hero-grid">
-<div class="editorial-copy">
-<p class="label"><span class="rule"></span> Personal portfolio · India</p>
-<h1>Uday<br><em>Sharma.</em></h1>
-<p class="editorial-role">Developer &amp; AI/ML student</p>
-<p class="editorial-description">I build web experiences, explore intelligent systems, and turn ideas into projects worth sharing.</p>
-<div class="actions"><a class="button dark" href="#selected">Explore my work <span>↓</span></a>
-<a class="button outline" href="contact.html">Get in touch <span>↗</span></a></div>
+<nav id="navigation" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="credentials.html">Credentials</a><a href="contact.html">Contact</a></nav></div></header><main id="main"><section class="showcase-hero" aria-label="Introduction">
+<div class="showcase-heading wrap">
+<p class="showcase-kicker"><i></i> PERSONAL PORTFOLIO <b>/</b> INDIA</p>
+<h1>Uday <em>Sharma.</em></h1>
+<p class="showcase-role">Developer <span>·</span> AI/ML student</p>
+<p class="showcase-description">I build digital products and explore intelligent systems.<br class="desktop-break"> Currently studying CSE at LNCT Group of Colleges.</p>
+<div class="showcase-actions"><a class="button showcase-primary" href="#selected">Explore my work <span>↓</span></a>
+<a class="button showcase-secondary" href="contact.html">Get in touch <span>↗</span></a></div>
 </div>
-<div class="seal-display"><img src="assets/personal-seal.svg" alt="Uday Sharma personal monogram seal" fetchpriority="high"></div>
-</div>
-<div class="wrap hero-facts"><div><span>Education</span><strong>BTech · CSE AI/ML</strong></div>
-<div><span>Focus</span><strong>Web &amp; intelligent systems</strong></div>
-<div><span>Institution</span><strong>LNCT Group of Colleges</strong></div></div>
-</section>
+<div class="showcase-gallery" aria-label="Project highlights">
+<div class="showcase-track"><a class="showcase-tile" data-index="0" href="project-gamevault.html">
+<img src="assets/preview-gamevault.svg" alt="" fetchpriority="high">
+<span><strong>GameVault</strong><small>Web application ↗</small></span></a><a class="showcase-tile" data-index="1" href="project-pricepulse.html">
+<img src="assets/preview-pricepulse.svg" alt="" >
+<span><strong>PricePulse</strong><small>Web application ↗</small></span></a><a class="showcase-tile" data-index="2" href="project-neer-drishti.html">
+<img src="assets/preview-neer.svg" alt="" >
+<span><strong>Neer Drishti</strong><small>Hackathon project ↗</small></span></a><a class="showcase-tile" data-index="3" href="project-nex-verify.html">
+<img src="assets/preview-nex.svg" alt="" >
+<span><strong>Nex Verify</strong><small>Hackathon project ↗</small></span></a></div>
+<div class="showcase-controls"><span class="showcase-count" aria-live="polite">01 / 04</span>
+<span class="showcase-control-line"></span><button type="button" data-step="-1" aria-label="Previous project">←</button>
+<button type="button" data-step="1" aria-label="Next project">→</button></div>
+</div></section>
 <section class="section wrap" id="selected"><div class="section-heading reveal"><div><p class="label">01 / Selected work</p><h2>Projects<span class="dot">.</span></h2></div><a class="inline-link" href="projects.html">View all projects ↗</a></div><div class="work-grid"><article class="work-card reveal">
 <a class="work-image" href="project-gamevault.html" aria-label="Read about GameVault">
 <img src="assets/preview-gamevault.svg" alt="" loading="lazy"><span class="preview-tag">Interface study</span></a>
