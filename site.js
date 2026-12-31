@@ -177,7 +177,7 @@
     const pause = document.querySelector('.estate-pause');
     const title = document.querySelector('.estate-place strong');
     const detail = document.querySelector('.estate-place small');
-    const destinations = [['Monaco','Mediterranean coast'], ['Dubai','Burj Khalifa · Infinity pool'], ['Saint Moritz','Swiss Alps']];
+    const destinations = [['Monaco','Mediterranean coast'], ['Dubai','Burj Khalifa · Infinity pool'], ['Saint Moritz','Badrutt’s Palace · Swiss Alps']];
     let current = 0, stopped = reduced.matches || paused, interval;
     function showDestination(index) {
       current = index;
