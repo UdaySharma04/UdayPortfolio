@@ -337,7 +337,8 @@ nav a:last-child:after{display:none}
 .estate-slide.active img{transform:scale(1)}
 .estate-slide.dubai:before{content:"";position:absolute;inset:-45px;background:url("assets/dubai.jpg") center 58%/cover;
   filter:blur(38px) brightness(.55) saturate(.8)}
-.estate-slide.dubai img{position:relative;margin-left:auto;width:68%;object-fit:contain;object-position:right center}
+.estate-slide.dubai img{position:relative;margin-left:auto;width:68%;object-fit:contain;object-position:right center;
+  mask-image:linear-gradient(90deg,transparent,#000 20%)}
 .estate-slide.moritz img{object-position:63% center}
 .estate-shade{z-index:-1;background:linear-gradient(90deg,#10251df5 0%,#10251de8 21%,#10251dbb 36%,#10251d55 54%,#10251d0a 76%),
   linear-gradient(0deg,#0b1d17c9 0%,#10251d38 19%,transparent 42%),
@@ -378,6 +379,7 @@ nav a:last-child:after{display:none}
   .header nav a{font-size:12px}.header nav a:last-child{padding:8px 12px}
   .brand img{width:35px;height:35px}.brand span{font-size:18px}.brand small{font-size:8px}
   .estate-hero{min-height:clamp(550px,calc(100svh - 66px),750px)}
+  .estate-content{width:calc(100% - 96px)}
 }
 @media(max-width:680px){
   .estate-hero{min-height:650px;align-items:flex-end}
@@ -393,7 +395,7 @@ nav a:last-child:after{display:none}
   .estate-controls{margin-top:5px}.estate-dot,.estate-pause{width:25px;height:25px}
   .estate-bottom{left:24px;bottom:27px;font-size:8px;max-width:120px}
   .estate-slide img{object-position:65% center}
-  .estate-slide.dubai img{width:100%;object-fit:cover;object-position:center 35%}
+  .estate-slide.dubai img{width:100%;object-fit:cover;object-position:center 35%;mask-image:none}
 }
 @media(prefers-reduced-motion:reduce){.estate-slide,.estate-slide img{transition:none!important;transform:none!important}}
 
