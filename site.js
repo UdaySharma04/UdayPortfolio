@@ -171,22 +171,41 @@
   document.addEventListener('visibilitychange', schedule);
   applyMotion();
 
-  const showcaseTiles = [...document.querySelectorAll('.showcase-tile')];
-  if (showcaseTiles.length) {
-    let featured = 0;
-    const count = document.querySelector('.showcase-count');
-    function featureProject(index) {
-      featured = (index + showcaseTiles.length) % showcaseTiles.length;
-      showcaseTiles.forEach((tile, i) => {
-        const offset = (i - featured + showcaseTiles.length) % showcaseTiles.length;
-        tile.dataset.slot = String(offset === 3 ? -1 : offset === 2 ? -2 : offset);
+  const estateSlides = [...document.querySelectorAll('.estate-slide')];
+  if (estateSlides.length) {
+    const dots = [...document.querySelectorAll('.estate-dot')];
+    const pause = document.querySelector('.estate-pause');
+    const title = document.querySelector('.estate-place strong');
+    const detail = document.querySelector('.estate-place small');
+    const destinations = [['Monaco','Mediterranean coast'], ['Dubai','Burj Khalifa · Infinity pool'], ['Saint Moritz','Swiss Alps']];
+    let current = 0, stopped = reduced.matches || paused, interval;
+    function showDestination(index) {
+      current = index;
+      estateSlides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === current);
+        dot.setAttribute('aria-pressed', String(i === current));
       });
-      count.textContent = String(featured + 1).padStart(2, '0') + ' / ' + String(showcaseTiles.length).padStart(2, '0');
+      title.textContent = destinations[current][0];
+      detail.textContent = destinations[current][1];
     }
-    document.querySelectorAll('.showcase-controls button').forEach(button => {
-      button.addEventListener('click', () => featureProject(featured + Number(button.dataset.step)));
-    });
-    featureProject(0);
+    function scheduleDestinations() {
+      clearInterval(interval);
+      pause.textContent = stopped ? '▶' : 'Ⅱ';
+      pause.setAttribute('aria-label', stopped ? 'Play photo slideshow' : 'Pause photo slideshow');
+      if (!stopped && !paused && !document.hidden) {
+        interval = setInterval(() => showDestination((current + 1) % estateSlides.length), 10000);
+      }
+    }
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { showDestination(i); scheduleDestinations(); }));
+    pause.addEventListener('click', () => { stopped = !stopped; scheduleDestinations(); });
+    document.addEventListener('visibilitychange', scheduleDestinations);
+    document.querySelectorAll('.motion-toggle').forEach(button => button.addEventListener('click', () => {
+      stopped = paused;
+      scheduleDestinations();
+    }));
+    reduced.addEventListener('change', () => { stopped = reduced.matches; scheduleDestinations(); });
+    scheduleDestinations();
   }
 
   if ('IntersectionObserver' in window && !paused) {
