@@ -523,14 +523,8 @@ nav a:last-child:after{display:none}
     object-position:center;mask-image:linear-gradient(90deg,transparent 0%,#000 25%)}
 }
 
-/* Badrutt's Palace stays in view beside the introduction. */
-.estate-slide.moritz img{object-position:30% 55%}
-@media(min-width:681px){
-  .estate-slide.moritz:before,.is-cinematic .cinema-scene[data-scene="2"]:before{
-    content:"";position:absolute;inset:-40px;background:url("assets/saint-moritz.jpg") center/cover;
-    filter:blur(28px) brightness(.72)}
-  .estate-slide.moritz img,.is-cinematic .cinema-scene[data-scene="2"] img{
-    position:absolute;inset:0 0 0 auto;width:75%;height:100%;object-fit:cover;object-position:40% center;
-    mask-image:linear-gradient(90deg,transparent 0%,#000 16%)}
-}
+/* Center the Saint Moritz photograph across the full frame. */
+.estate-slide.moritz img,.is-cinematic .cinema-scene[data-scene="2"] img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 50%;mask-image:none}
 
