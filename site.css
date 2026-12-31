@@ -213,3 +213,30 @@ html.has-js:not(.loader-done) body{overflow:hidden}
 @keyframes message-appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes loader-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.loader-emblem:after,.loader-message,.loader-line i{animation:none!important}}
+
+/* About photography follows the reader's scroll position. */
+.about-band.about-drive{position:relative;isolation:isolate;overflow:hidden;padding:0;background:#19352c;color:#f5f1e7}
+.drive-art{position:absolute;inset:0 0 0 36%;z-index:-2;overflow:hidden;background:#293a30}
+.drive-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.drive-front{opacity:var(--drive-progress,0);will-change:opacity}
+.drive-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#19352c 0%,#19352c 30%,#19352cf5 39%,#19352c80 52%,#19352c10 72%),linear-gradient(0deg,#10251b65,transparent 35%)}
+.drive-content{position:relative;padding-top:clamp(68px,8vw,125px);padding-bottom:clamp(68px,8vw,125px)}
+.drive-copy{max-width: min(48%, 530px)}
+.drive-copy h2{color:#f5f1e7}
+.drive-copy p:not(.label){color:#e1dfd2;line-height:1.75}
+.drive-caption{position:absolute;right:clamp(18px,4vw,64px);bottom:20px;display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:.06em;color:#fff8e5;text-shadow:0 1px 5px #000;pointer-events:none}
+.drive-caption span{font-weight:600}
+.drive-caption small{border:1px solid #f5f1e780;border-radius:20px;padding:4px 9px;font-size:10px}
+.drive-front-label{display:none}
+.about-drive[data-view="front"] .drive-front-label{display:inline}
+.about-drive[data-view="front"] .drive-rear-label{display:none}
+.motion-off .drive-front{opacity:0!important;will-change:auto}
+@media(max-width:700px){
+  .drive-content{padding-top:48px;padding-bottom:0;min-height:570px}
+  .drive-copy{max-width:100%}
+  .drive-art{inset:auto 0 0;height:47%;background:#293a30}
+  .drive-art img{object-position:center 62%}
+  .drive-shade{background:linear-gradient(180deg,#19352c 0%,#19352c 46%,#19352c80 56%,transparent 68%),linear-gradient(0deg,#10251b75,transparent 23%)}
+  .drive-caption{right:15px;bottom:14px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.drive-front{will-change:auto}}

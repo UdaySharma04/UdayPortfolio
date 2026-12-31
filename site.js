@@ -198,4 +198,30 @@
   document.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { if (opener) opener.focus(); });
+  const driveSections = [...document.querySelectorAll('.about-drive')];
+  if (driveSections.length) {
+    let framePending = false;
+    function updateDriveViews() {
+      framePending = false;
+      driveSections.forEach(section => {
+        const rect = section.getBoundingClientRect();
+        const progress = reduced.matches || root.classList.contains('motion-off')
+          ? 0 : Math.max(0, Math.min(1, (innerHeight * 0.72 - rect.top) / (rect.height * 0.68)));
+        const eased = progress * progress * (3 - 2 * progress);
+        section.style.setProperty('--drive-progress', eased.toFixed(3));
+        section.dataset.view = eased >= 0.5 ? 'front' : 'rear';
+      });
+    }
+    function queueDriveUpdate() {
+      if (!framePending) {
+        framePending = true;
+        requestAnimationFrame(updateDriveViews);
+      }
+    }
+    addEventListener('scroll', queueDriveUpdate, {passive:true});
+    addEventListener('resize', queueDriveUpdate);
+    reduced.addEventListener('change', queueDriveUpdate);
+    document.querySelector('.motion-toggle')?.addEventListener('click', queueDriveUpdate);
+    updateDriveViews();
+  }
 })();
