@@ -290,6 +290,90 @@
   }
   motionButtons.forEach(button => button.addEventListener('click', queueScrollMotion));
 
+  const story = document.querySelector('.cinema-story');
+  if (story && 'IntersectionObserver' in window) {
+    const stage = story.querySelector('.cinema-stage');
+    const strip = story.querySelector('.cinema-scenes');
+    const scenes = [...story.querySelectorAll('.cinema-scene')];
+    const links = [...story.querySelectorAll('[data-scene-link]')];
+    const wide = matchMedia('(min-width: 761px) and (min-height: 500px)');
+    let mode = '', pending = 0;
+    function markScene(active) {
+      links.forEach((link, i) => {
+        if (i === active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      scenes.forEach((scene, i) => {
+        if (mode === 'cinematic' && i !== active) scene.setAttribute('aria-hidden', 'true');
+        else scene.removeAttribute('aria-hidden');
+      });
+    }
+    function updateStory() {
+      pending = 0;
+      if (mode === 'cinematic') {
+        const header = document.querySelector('.header')?.offsetHeight || 76;
+        story.style.setProperty('--story-header', header + 'px');
+        const rect = story.getBoundingClientRect();
+        const travel = Math.max(1, story.offsetHeight - stage.offsetHeight);
+        const progress = Math.max(0, Math.min(1, (header - rect.top) / travel));
+        const position = progress * (scenes.length - 1);
+        const active = Math.round(position);
+        story.style.setProperty('--story-progress', progress);
+        scenes.forEach((scene, i) => {
+          const alpha = i === 0 ? 1 : paused ? Number(i === active) : Math.max(0, Math.min(1, position - i + 1));
+          scene.style.setProperty('--scene-opacity', alpha);
+          scene.style.setProperty('--scene-scale', paused ? 1 : 1.08 + Math.abs(position - i) * .025);
+          scene.style.setProperty('--scene-y', paused ? '0px' : (progress - .5) * 24 + 'px');
+        });
+        // Keep the base photograph behind the later scenes even while motion is paused.
+        if (paused) scenes.slice(1).forEach((scene, i) => scene.style.setProperty('--scene-opacity', Number(i + 1 === active)));
+        markScene(active);
+      } else if (mode === 'reel') {
+        const center = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+        let active = 0, nearest = Infinity;
+        scenes.forEach((scene, i) => {
+          const rect = scene.getBoundingClientRect();
+          const distance = Math.abs(rect.left + rect.width / 2 - center);
+          if (distance < nearest) { nearest = distance; active = i; }
+        });
+        story.style.setProperty('--story-progress', active / Math.max(1, scenes.length - 1));
+        markScene(active);
+      }
+    }
+    function queueStory() {
+      if (!pending) pending = requestAnimationFrame(updateStory);
+    }
+    function configureStory() {
+      const next = reduced.matches ? '' : wide.matches ? 'cinematic' : 'reel';
+      if (mode !== next) {
+        mode = next;
+        story.classList.toggle('is-cinematic', mode === 'cinematic');
+        story.classList.toggle('is-reel', mode === 'reel');
+        scenes.forEach(scene => { scene.removeAttribute('aria-hidden'); scene.removeAttribute('style'); });
+      }
+      queueStory();
+    }
+    links.forEach((link, i) => link.addEventListener('click', () => {
+      const behavior = paused || reduced.matches ? 'instant' : 'smooth';
+      if (mode === 'cinematic') {
+        const header = document.querySelector('.header')?.offsetHeight || 76;
+        const top = story.getBoundingClientRect().top + scrollY - header;
+        const travel = story.offsetHeight - stage.offsetHeight;
+        window.scrollTo({top:top + travel * i / (scenes.length - 1), behavior});
+      } else if (mode === 'reel') {
+        const left = strip.scrollLeft + scenes[i].getBoundingClientRect().left - strip.getBoundingClientRect().left
+          - (strip.clientWidth - scenes[i].clientWidth) / 2;
+        strip.scrollTo({left, behavior});
+      }
+    }));
+    addEventListener('scroll', queueStory, {passive:true});
+    strip.addEventListener('scroll', queueStory, {passive:true});
+    addEventListener('resize', configureStory);
+    reduced.addEventListener('change', configureStory);
+    motionButtons.forEach(button => button.addEventListener('click', queueStory));
+    configureStory();
+  }
+
   const dialog = document.querySelector('#viewer');
   let opener;
   document.querySelectorAll('.cert-card').forEach(button => button.addEventListener('click', () => {
